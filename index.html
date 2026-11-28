@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembuat Wallpaper Keren</title>
+    <!-- Menggunakan font modern dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+        .preview-container {
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        /* Canvas ditampilkan lebih kecil di layar, tapi ukuran aslinya 1080x1920 */
+        canvas {
+            width: 250px; 
+            height: auto;
+            border-radius: 10px;
+            display: block;
+        }
+        .controls {
+            width: 100%;
+            max-width: 350px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        .color-btn.active {
+            border: 2px solid #333;
+            box-shadow: 0 0 0 2px white inset;
+        }
+        .download-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .download-btn:hover {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Wallpaper Maker</h1>
+
+    <div class="preview-container">
+        <canvas id="wallpaperCanvas" width="1080" height="1920"></canvas>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="textInput" placeholder="Ketik teks di sini..." maxlength="20" value="Bang Ris">
+        
+        <div class="color-picker">
+            <button class="color-btn active" style="background-color: #000000;" data-bg="black" title="Hitam"></button>
+            <button class="color-btn" style="background-color: #ffffff; border: 1px solid #ccc;" data-bg="white" title="Putih"></button>
+            <button class="color-btn" style="background-color: #1e3a8a;" data-bg="blue" title="Biru"></button>
+            <button class="color-btn" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);" data-bg="gradient" title="Gradien"></button>
+        </div>
+
+        <button class="download-btn" id="downloadBtn">Download Gambar</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wallpaperCanvas');
+        const ctx = canvas.getContext('2d');
+        const textInput = document.getElementById('textInput');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let currentBg = 'black';
+        let currentText = 'Bang Ris';
+
+        // Fungsi untuk menggambar ke Canvas
+        function drawWallpaper() {
+            // 1. Gambar Background
+            if (currentBg === 'gradient') {
+                let gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#ff9a9e');
+                gradient.addColorStop(1, '#fecfef');
+                ctx.fillStyle = gradient;
+            } else if (currentBg === 'blue') {
+                ctx.fillStyle = '#1e3a8a';
+            } else if (currentBg === 'white') {
+                ctx.fillStyle = '#ffffff';
+            } else {
+                ctx.fillStyle = '#000000'; // Hitam
+            }
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Atur Warna Teks (Biar kontras)
+            if (currentBg === 'white' || currentBg === 'gradient') {
+                ctx.fillStyle = '#111827'; // Teks gelap untuk background terang
+            } else {
+                ctx.fillStyle = '#ffffff'; // Teks putih untuk background gelap
+            }
+
+            // 3. Gambar Teks di Tengah
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Ukuran font menyesuaikan panjang teks
+            let fontSize = 120;
+            ctx.font = `600 ${fontSize}px Poppins, sans-serif`;
+            
+            // Jika teks terlalu panjang, kecilkan font
+            while (ctx.measureText(currentText).width > canvas.width - 100 && fontSize > 20) {
+                fontSize -= 10;
+                ctx.font = `600 ${fontSize}px Poppins, sans-serif`;
+            }
+
+            // Bungkus teks (jika lebih dari 1 kata dan kepanjangan)
+            const words = currentText.split(' ');
+            let line = '';
+            let lines = [];
+            let y = canvas.height / 2;
+
+            for(let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                let metrics = ctx.measureText(testLine);
+                let testWidth = metrics.width;
+                if (testWidth > canvas.width - 100 && n > 0) {
+                    lines.push(line);
+                    line = words[n] + ' ';
+                } else {
+                    line = testLine;
+                }
+            }
+            lines.push(line);
+
+            // Render baris teks
+            let startY = y - ((lines.length - 1) * fontSize * 1.2) / 2;
+            for (let i = 0; i < lines.length; i++) {
+                ctx.fillText(lines[i], canvas.width / 2, startY + (i * fontSize * 1.2));
+            }
+        }
+
+        // Event Listener saat teks diketik
+        textInput.addEventListener('input', (e) => {
+            currentText = e.target.value || ' '; // minimal spasi jika kosong
+            drawWallpaper();
+        });
+
+        // Event Listener saat warna dipilih
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Hapus class active dari semua tombol
+                colorBtns.forEach(b => b.classList.remove('active'));
+                // Tambah class active ke tombol yang diklik
+                e.target.classList.add('active');
+                
+                currentBg = e.target.getAttribute('data-bg');
+                drawWallpaper();
+            });
+        });
+
+        // Event Listener saat tombol Download diklik
+        downloadBtn.addEventListener('click', () => {
+            // Mengubah canvas menjadi URL gambar format PNG
+            const dataURL = canvas.toDataURL('image/png');
+            
+            // Membuat elemen <a> sementara untuk memicu download
+            const link = document.createElement('a');
+            link.download = `wallpaper-${Date.now()}.png`; // Nama file otomatis unik
+            link.href = dataURL;
+            link.click();
+        });
+
+        // Jalankan fungsi gambar pertama kali saat web dibuka
+        drawWallpaper();
+    </script>
+</body>
+</html>
