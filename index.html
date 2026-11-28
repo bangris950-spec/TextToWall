@@ -3,230 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembuat Wallpaper Keren</title>
-    <!-- Menggunakan font modern dari Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>Pro Photo Editor VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.9);
+            --primary: #3b82f6;
+            --text-color: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Outfit', sans-serif;
         }
+
         body {
-            background-color: #f3f4f6;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-color);
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
             padding: 20px;
-            color: #333;
         }
+
         h1 {
-            font-size: 20px;
-            margin-bottom: 15px;
-            color: #1f2937;
+            font-size: 22px;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        .preview-container {
-            background: white;
-            padding: 10px;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+        p.subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
             margin-bottom: 20px;
         }
-        /* Canvas ditampilkan lebih kecil di layar, tapi ukuran aslinya 1080x1920 */
-        canvas {
-            width: 250px; 
-            height: auto;
-            border-radius: 10px;
-            display: block;
-        }
-        .controls {
+
+        .editor-container {
             width: 100%;
-            max-width: 350px;
-            background: white;
+            max-width: 400px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
             padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 16px;
-            margin-bottom: 15px;
-            outline: none;
-        }
-        input[type="text"]:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-        }
-        .color-picker {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
         }
-        .color-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid transparent;
+
+        .canvas-wrapper {
+            width: 100%;
+            height: 300px;
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .upload-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: transform 0.2s;
+            font-weight: 500;
+            margin-bottom: 15px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
         }
-        .color-btn:hover {
-            transform: scale(1.1);
+        
+        input[type="file"] {
+            display: none;
         }
-        .color-btn.active {
-            border: 2px solid #333;
-            box-shadow: 0 0 0 2px white inset;
+
+        .filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 15px;
         }
+
+        .filter-btn {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
         .download-btn {
             width: 100%;
             padding: 15px;
-            background-color: #3b82f6;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            transition: 0.2s;
+            display: none;
+        }
+
+        /* Status Batas Gratis */
+        .status-bar {
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            margin-bottom: 10px;
+            color: #fbbf24;
+            font-weight: 500;
+        }
+
+        /* Modal VIP */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-content h3 { margin-bottom: 10px; color: #ef4444; }
+        .modal-content p { font-size: 13px; color: var(--text-dim); margin-bottom: 15px; }
+        
+        .vip-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .vip-submit {
+            width: 100%;
+            padding: 12px;
+            background: #f59e0b;
             color: white;
             border: none;
             border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
+            font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.2s;
+            margin-bottom: 10px;
         }
-        .download-btn:hover {
-            background-color: #2563eb;
+        
+        .close-modal {
+            font-size: 12px;
+            color: var(--text-dim);
+            cursor: pointer;
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
 
-    <h1>Wallpaper Maker</h1>
+    <h1>Pro Photo Editor</h1>
+    <p class="subtitle">Ubah fotomu jadi gaya kamera profesional</p>
 
-    <div class="preview-container">
-        <canvas id="wallpaperCanvas" width="1080" height="1920"></canvas>
-    </div>
+    <div class="editor-container">
+        <!-- Status Kuota -->
+        <div class="status-bar" id="statusBar"></div>
 
-    <div class="controls">
-        <input type="text" id="textInput" placeholder="Ketik teks di sini..." maxlength="20" value="Bang Ris">
-        
-        <div class="color-picker">
-            <button class="color-btn active" style="background-color: #000000;" data-bg="black" title="Hitam"></button>
-            <button class="color-btn" style="background-color: #ffffff; border: 1px solid #ccc;" data-bg="white" title="Putih"></button>
-            <button class="color-btn" style="background-color: #1e3a8a;" data-bg="blue" title="Biru"></button>
-            <button class="color-btn" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);" data-bg="gradient" title="Gradien"></button>
+        <div class="canvas-wrapper">
+            <span class="placeholder-text" id="placeholder">Pilih foto dulu</span>
+            <canvas id="canvas"></canvas>
         </div>
 
-        <button class="download-btn" id="downloadBtn">Download Gambar</button>
+        <label class="upload-btn" for="fileInput">📁 Pilih Foto dari Galeri</label>
+        <input type="file" id="fileInput" accept="image/*">
+
+        <div class="filters" id="filterContainer" style="display: none;">
+            <button class="filter-btn active" data-filter="normal">Normal</button>
+            <button class="filter-btn" data-filter="cinematic">Cinematic</button>
+            <button class="filter-btn" data-filter="studio">Studio Pro</button>
+            <button class="filter-btn" data-filter="vintage">Vintage</button>
+        </div>
+
+        <button class="download-btn" id="downloadBtn">⬇️ Download Foto</button>
+    </div>
+
+    <!-- Modal Pop-up VIP -->
+    <div class="modal-overlay" id="vipModal">
+        <div class="modal-content">
+            <h3>Batas Gratis Habis!</h3>
+            <p>Kamu sudah mencapai batas download gratis. Masukkan Kode VIP untuk lanjut mengedit tanpa batas.</p>
+            <input type="text" id="vipCodeInput" class="vip-input" placeholder="KODE VIP">
+            <button class="vip-submit" id="submitVipBtn">Buka VIP</button>
+            <br>
+            <span class="close-modal" id="closeModalBtn">Nanti saja</span>
+        </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('wallpaperCanvas');
+        // ==========================================
+        // PENGATURAN SISTEM VIP BANG RIS
+        // ==========================================
+        const FREE_LIMIT = 3; // Batas download gratis (misal: 3 kali)
+        const VIP_CODE = "RISVIP"; // Kode rahasia (bisa diganti sesuka hati)
+
+        // Variabel Aplikasi
+        const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
-        const textInput = document.getElementById('textInput');
-        const colorBtns = document.querySelectorAll('.color-btn');
+        const fileInput = document.getElementById('fileInput');
         const downloadBtn = document.getElementById('downloadBtn');
+        const statusBar = document.getElementById('statusBar');
+        const filterContainer = document.getElementById('filterContainer');
+        const placeholder = document.getElementById('placeholder');
+        const vipModal = document.getElementById('vipModal');
+        
+        let currentImage = null;
+        let currentFilter = 'normal';
+        
+        // Cek apakah user sudah VIP atau berapa kali sudah download
+        let isVIP = localStorage.getItem('photoEditorVIP') === 'true';
+        let downloadCount = parseInt(localStorage.getItem('photoEditorCount') || '0');
 
-        let currentBg = 'black';
-        let currentText = 'Bang Ris';
+        // Update Tampilan Status
+        function updateStatus() {
+            if (isVIP) {
+                statusBar.innerHTML = "⭐ Status: <b>VIP MEMBER (Akses Tanpa Batas)</b>";
+                statusBar.style.color = "#10b981"; // Hijau
+            } else {
+                let sisa = FREE_LIMIT - downloadCount;
+                if (sisa < 0) sisa = 0;
+                statusBar.innerHTML = `Kuota Gratis: <b>${sisa}</b> dari ${FREE_LIMIT} download`;
+                statusBar.style.color = "#fbbf24"; // Kuning
+            }
+        }
+        updateStatus();
 
-        // Fungsi untuk menggambar ke Canvas
-        function drawWallpaper() {
-            // 1. Gambar Background
-            if (currentBg === 'gradient') {
-                let gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-                gradient.addColorStop(0, '#ff9a9e');
-                gradient.addColorStop(1, '#fecfef');
+        // Upload Gambar
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        currentImage = img;
+                        placeholder.style.display = 'none';
+                        canvas.style.display = 'block';
+                        filterContainer.style.display = 'grid';
+                        downloadBtn.style.display = 'block';
+                        applyFilter();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Terapkan Filter
+        function applyFilter() {
+            if (!currentImage) return;
+            
+            // Sesuaikan ukuran canvas dengan gambar asli
+            canvas.width = currentImage.width;
+            canvas.height = currentImage.height;
+            
+            // Bersihkan canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Terapkan efek CSS filter ke Canvas
+            let cssFilter = 'none';
+            if (currentFilter === 'cinematic') cssFilter = 'contrast(1.2) saturate(1.3) sepia(0.2) hue-rotate(-10deg)';
+            if (currentFilter === 'studio') cssFilter = 'brightness(1.1) contrast(1.1) saturate(1.2)';
+            if (currentFilter === 'vintage') cssFilter = 'grayscale(0.5) sepia(0.5) contrast(1.2)';
+            
+            ctx.filter = cssFilter;
+            ctx.drawImage(currentImage, 0, 0);
+            
+            // (Opsional) Tambahkan efek Vignette (gelap di pinggir) untuk kesan Pro
+            if (currentFilter !== 'normal') {
+                ctx.filter = 'none'; // Reset filter untuk vignette
+                const gradient = ctx.createRadialGradient(
+                    canvas.width/2, canvas.height/2, canvas.width*0.4,
+                    canvas.width/2, canvas.height/2, canvas.width*0.8
+                );
+                gradient.addColorStop(0, 'rgba(0,0,0,0)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0.4)');
                 ctx.fillStyle = gradient;
-            } else if (currentBg === 'blue') {
-                ctx.fillStyle = '#1e3a8a';
-            } else if (currentBg === 'white') {
-                ctx.fillStyle = '#ffffff';
-            } else {
-                ctx.fillStyle = '#000000'; // Hitam
-            }
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // 2. Atur Warna Teks (Biar kontras)
-            if (currentBg === 'white' || currentBg === 'gradient') {
-                ctx.fillStyle = '#111827'; // Teks gelap untuk background terang
-            } else {
-                ctx.fillStyle = '#ffffff'; // Teks putih untuk background gelap
-            }
-
-            // 3. Gambar Teks di Tengah
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            
-            // Ukuran font menyesuaikan panjang teks
-            let fontSize = 120;
-            ctx.font = `600 ${fontSize}px Poppins, sans-serif`;
-            
-            // Jika teks terlalu panjang, kecilkan font
-            while (ctx.measureText(currentText).width > canvas.width - 100 && fontSize > 20) {
-                fontSize -= 10;
-                ctx.font = `600 ${fontSize}px Poppins, sans-serif`;
-            }
-
-            // Bungkus teks (jika lebih dari 1 kata dan kepanjangan)
-            const words = currentText.split(' ');
-            let line = '';
-            let lines = [];
-            let y = canvas.height / 2;
-
-            for(let n = 0; n < words.length; n++) {
-                let testLine = line + words[n] + ' ';
-                let metrics = ctx.measureText(testLine);
-                let testWidth = metrics.width;
-                if (testWidth > canvas.width - 100 && n > 0) {
-                    lines.push(line);
-                    line = words[n] + ' ';
-                } else {
-                    line = testLine;
-                }
-            }
-            lines.push(line);
-
-            // Render baris teks
-            let startY = y - ((lines.length - 1) * fontSize * 1.2) / 2;
-            for (let i = 0; i < lines.length; i++) {
-                ctx.fillText(lines[i], canvas.width / 2, startY + (i * fontSize * 1.2));
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
         }
 
-        // Event Listener saat teks diketik
-        textInput.addEventListener('input', (e) => {
-            currentText = e.target.value || ' '; // minimal spasi jika kosong
-            drawWallpaper();
-        });
-
-        // Event Listener saat warna dipilih
-        colorBtns.forEach(btn => {
+        // Ganti Filter saat tombol diklik
+        document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                // Hapus class active dari semua tombol
-                colorBtns.forEach(b => b.classList.remove('active'));
-                // Tambah class active ke tombol yang diklik
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 e.target.classList.add('active');
-                
-                currentBg = e.target.getAttribute('data-bg');
-                drawWallpaper();
+                currentFilter = e.target.getAttribute('data-filter');
+                applyFilter();
             });
         });
 
-        // Event Listener saat tombol Download diklik
+        // Proses Download
         downloadBtn.addEventListener('click', () => {
-            // Mengubah canvas menjadi URL gambar format PNG
-            const dataURL = canvas.toDataURL('image/png');
-            
-            // Membuat elemen <a> sementara untuk memicu download
+            if (!isVIP && downloadCount >= FREE_LIMIT) {
+                // Jika sudah habis dan bukan VIP, munculkan modal
+                vipModal.style.display = 'flex';
+                return;
+            }
+
+            // Lanjut Download
+            const dataURL = canvas.toDataURL('image/jpeg', 0.9);
             const link = document.createElement('a');
-            link.download = `wallpaper-${Date.now()}.png`; // Nama file otomatis unik
+            link.download = `foto-editor-${Date.now()}.jpg`;
             link.href = dataURL;
             link.click();
+
+            // Tambah hitungan jika belum VIP
+            if (!isVIP) {
+                downloadCount++;
+                localStorage.setItem('photoEditorCount', downloadCount);
+                updateStatus();
+                
+                // Jika pas habis di download terakhir, kasih tau
+                if (downloadCount === FREE_LIMIT) {
+                    alert("Itu adalah download gratis terakhirmu. Download berikutnya butuh Kode VIP.");
+                }
+            }
         });
 
-        // Jalankan fungsi gambar pertama kali saat web dibuka
-        drawWallpaper();
+        // Sistem Kode VIP
+        document.getElementById('submitVipBtn').addEventListener('click', () => {
+            const inputCode = document.getElementById('vipCodeInput').value.trim().toUpperCase();
+            
+            if (inputCode === VIP_CODE) {
+                isVIP = true;
+                localStorage.setItem('photoEditorVIP', 'true');
+                vipModal.style.display = 'none';
+                updateStatus();
+                alert("Berhasil! Kamu sekarang VIP Member. Silakan download tanpa batas.");
+            } else {
+                alert("Kode VIP salah! Silakan periksa kembali.");
+            }
+        });
+
+        // Tutup Modal
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            vipModal.style.display = 'none';
+        });
+
     </script>
 </body>
 </html>
